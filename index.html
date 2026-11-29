@@ -19,9 +19,12 @@
 .sand{position:absolute;left:-5%;right:-5%;bottom:0;height:34%;background:linear-gradient(180deg,#f2c28f,#dca071);border-radius:50% 50% 0 0/9% 9% 0 0}
 .palms{position:absolute;top:0;left:0;width:100%;height:min(620px,80vh)}
 #pixels{will-change:transform;position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
-.xmas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.xmas svg{position:absolute;inset:0;width:100%;height:100%}.xmas .tw0,.xmas .tw1,.xmas .tw2,.xmas .tw3{will-change:opacity}
-.tw0{animation:tw 2.4s ease-in-out infinite}.tw1{animation:tw 2.9s ease-in-out -.8s infinite}.tw2{animation:tw 3.3s ease-in-out -1.6s infinite}.tw3{animation:tw 2.7s ease-in-out -.3s infinite}
-@keyframes tw{0%,100%{opacity:.4}50%{opacity:1}}
+.holiday-decor{position:absolute;top:0;left:0;width:100%;height:min(620px,80vh);pointer-events:none;overflow:visible}
+.holiday-decor svg{width:100%;height:100%;overflow:visible}
+.holiday-garland{fill:none;stroke:#315b43;stroke-width:7;stroke-linecap:round;opacity:.92}
+.holiday-gold{fill:#e7b85e;stroke:#fff0c5;stroke-width:2}
+.holiday-red{fill:#b94743;stroke:#f6d6a2;stroke-width:2}
+.holiday-star{fill:#f4d58b;stroke:#fff0c5;stroke-width:2;filter:drop-shadow(0 2px 9px #f5d48b88)}
 .hero{flex-direction:column}.tag{font-family:Pacifico,cursive;font-size:clamp(18px,3vw,27px);margin:8px 0 0;color:#fff3c9;text-shadow:0 2px 14px #4b2457}
 .wrap{width:min(1120px,calc(100% - 40px));margin:auto;position:relative;z-index:1}
 header{height:78px;display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid #fff5}
@@ -53,7 +56,19 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
       <path d="M954 290 Q891 257 865 201 Q921 220 958 275 Q941 206 966 158 Q981 220 969 279 Q1026 222 1083 235 Q1035 277 972 297 Q1036 299 1070 337 Q1006 323 960 310Z"/>
     </g>
   </svg>
-  <div class="xmas" id="xmas" aria-hidden="true"></div>
+  <div class="holiday-decor" aria-hidden="true">
+    <svg viewBox="0 0 1100 555" preserveAspectRatio="none">
+      <g class="holiday-garland">
+        <path d="M145 290 Q128 260 111 239 Q130 263 151 272 Q168 244 174 216 Q174 254 159 286"/>
+        <path d="M957 278 Q935 249 918 226 Q939 250 960 260 Q978 231 985 204 Q985 244 969 276"/>
+      </g>
+      <g>
+        <circle class="holiday-red" cx="130" cy="263" r="8"/><circle class="holiday-gold" cx="161" cy="252" r="7"/>
+        <circle class="holiday-gold" cx="941" cy="252" r="7"/><circle class="holiday-red" cx="972" cy="241" r="8"/>
+        <path class="holiday-star" d="M550 53l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/>
+      </g>
+    </svg>
+  </div>
 </div>
 <canvas id="pixels" aria-hidden="true"></canvas>
 <div class="wrap">
@@ -63,7 +78,7 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
   <nav aria-label="Main navigation"><a href="#games">Games</a></nav>
 </header>
 <main>
-<section class="hero"><h1>Grapefruit Games</h1><p class="tag">Happy Holidays</p></section>
+<section class="hero"><h1>Grapefruit Games</h1><p class="tag">A Tropical Christmas</p></section>
 <section class="games" id="games">
   <div class="section-head"><h2>Games</h2></div>
   <div class="game-grid" id="gameGrid">
@@ -2252,39 +2267,10 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
  const canvas=document.getElementById('pixels'),ctx=canvas.getContext('2d');
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  let w=0,h=0,dots=[];
- function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(90,Math.floor(w*h/13000));dots=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,size:2+Math.random()*2.5,speed:.2+Math.random()*.5,phase:Math.random()*6.28}));}
- let skip=false;function draw(){skip=!skip;if(skip&&!reduce){requestAnimationFrame(draw);return;}ctx.clearRect(0,0,w,h);for(const p of dots){ctx.globalAlpha=.5+.4*(.5+.5*Math.sin(p.phase));ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size,p.size);if(!reduce){p.y+=p.speed*2;p.x+=Math.sin(p.phase)*.7;p.phase+=.036;if(p.y>h+8){p.y=-8;p.x=Math.random()*w;}}}ctx.globalAlpha=1;if(!reduce)requestAnimationFrame(draw);}
+ function resize(){const dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(90,Math.floor(w*h/13000));dots=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,size:1.2+Math.random()*2.1,speed:.18+Math.random()*.38,phase:Math.random()*6.28}));}
+ let skip=false;function draw(){skip=!skip;if(skip&&!reduce){requestAnimationFrame(draw);return;}ctx.clearRect(0,0,w,h);for(const p of dots){ctx.globalAlpha=.32+.42*(.5+.5*Math.sin(p.phase));ctx.fillStyle='#fffaf0';ctx.beginPath();ctx.arc(p.x,p.y,p.size*.8,0,Math.PI*2);ctx.fill();if(!reduce){p.y+=p.speed*1.5;p.x+=Math.sin(p.phase)*.32;p.phase+=.018;if(p.y>h+8){p.y=-8;p.x=Math.random()*w;}}}ctx.globalAlpha=1;if(!reduce)requestAnimationFrame(draw);}
 
- const COLORS=['#ff5a4f','#ffd45a','#62e07a','#86d9ff'];
- function buildLights(){
-  const host=document.getElementById('xmas');if(!host)return;
-  const W=innerWidth,H=innerHeight,NS='http://www.w3.org/2000/svg';
-  const groups=COLORS.map((c,i)=>{const g=document.createElementNS(NS,'svg');g.setAttribute('viewBox','0 0 '+W+' '+H);g.setAttribute('class','tw'+i);return g;});
-  let wires='',n=0;
-  const bulb=(x,y)=>{const i=n++%4,g=groups[i],c=COLORS[i];
-   const glow=document.createElementNS(NS,'circle');glow.setAttribute('cx',x);glow.setAttribute('cy',y);glow.setAttribute('r',9);glow.setAttribute('fill',c);glow.setAttribute('opacity','.28');
-   const core=document.createElementNS(NS,'circle');core.setAttribute('cx',x);core.setAttribute('cy',y);core.setAttribute('r',3.4);core.setAttribute('fill',c);
-   g.appendChild(glow);g.appendChild(core);};
-  const quad=(a,b,c,t)=>(1-t)*(1-t)*a+2*(1-t)*t*b+t*t*c;
-  // garland swags across the top of the screen
-  const swags=Math.max(2,Math.round(W/360)),sag=26;
-  for(let s=0;s<swags;s++){
-   const x0=s*W/swags,x1=(s+1)*W/swags,mx=(x0+x1)/2,y0=-4,cy=sag*2-4;
-   wires+='<path d="M'+x0+' '+y0+' Q'+mx+' '+cy+' '+x1+' '+y0+'" fill="none" stroke="#0e3a37" stroke-width="1.6" opacity=".85"/>';
-   const k=Math.max(6,Math.round((x1-x0)/36));
-   for(let j=1;j<k;j++){const t=j/k;bulb(quad(x0,mx,x1,t),quad(y0,cy,y0,t)+6);}
-  }
-  // lights along the palm fronds (curves copied from the palm paths, viewBox 1100x555)
-  const palms=document.querySelector('.palms');
-  if(palms){
-   const r=palms.getBoundingClientRect(),sx=r.width/1100,sy=r.height/555;
-   const fronds=[[143,305,75,273,42,216],[145,290,129,219,151,170],[157,291,215,234,275,242],[159,310,224,305,260,342],
-                 [954,290,891,257,865,201],[958,275,941,206,966,158],[969,279,1026,222,1083,235],[972,297,1036,299,1070,337]];
-   for(const f of fronds)for(const t of [.3,.55,.8,1])bulb(quad(f[0],f[2],f[4],t)*sx,quad(f[1],f[3],f[5],t)*sy+r.top);
-  }
-  host.innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+wires+'</svg>';groups.forEach(g=>host.appendChild(g));
- }
- resize();buildLights();draw();addEventListener('resize',()=>{resize();buildLights();if(reduce)draw()});
+ resize();draw();addEventListener('resize',()=>{resize();if(reduce)draw()});
  document.getElementById('year').textContent=new Date().getFullYear();
  document.getElementById('search').addEventListener('input',(e)=>{const q=e.target.value.trim().toLowerCase();let shown=0;document.querySelectorAll('.game-card').forEach(card=>{const match=card.dataset.name.includes(q)||card.textContent.toLowerCase().includes(q);card.style.display=match?'block':'none';if(match)shown++;});document.getElementById('noResults').style.display=shown?'none':'block';});
 })();
