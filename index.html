@@ -38,9 +38,15 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
 @keyframes wave{from{transform:translateX(-2%) rotate(-2deg)}to{transform:translateX(2%) rotate(1deg)}}
 @media(max-width:600px){header{height:68px;gap:9px}.brand{gap:7px;font-size:10px}.brand-mark{width:25px;height:25px}nav{gap:8px}nav a{font-size:10px}.top-search{min-width:70px}.search{font-size:11px;padding:9px 10px}.search::placeholder{font-size:10px}.hero{min-height:270px}.palms{height:430px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+
+#launch-splash{position:fixed;inset:0;z-index:99999;background:#fff;display:grid;place-items:center;opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
+#launch-splash img{display:block;width:100%;height:100%;object-fit:cover}
+#launch-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#launch-splash{transition:none}}
 </style>
 </head>
 <body>
+<div id="launch-splash" aria-label="Math and Learning by DPS Schools"><img src="math-learning-splash.jpg" alt="Math and Learning by DPS Schools"></div>
 <div class="beach-bg" aria-hidden="true">
   <div class="sun"></div><div class="ocean"><div class="reflection"></div></div><div class="sand"></div>
   <svg class="palms" viewBox="0 0 1100 555" preserveAspectRatio="none">
@@ -2243,6 +2249,8 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
 </div>
 <script>
 (() => {
+  const splash = document.getElementById('launch-splash');
+  window.setTimeout(() => splash && splash.classList.add('is-hidden'), 3000);
   document.getElementById('year').textContent = new Date().getFullYear();
   document.getElementById('search').addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
