@@ -29,7 +29,7 @@ nav{display:flex;gap:24px}nav a{color:#fff0e4;text-decoration:none;font-size:13p
 .top-search{display:flex;justify-content:center;flex:1;min-width:100px;position:relative;z-index:2}.search{width:min(440px,100%);padding:10px 18px;border:1px solid #ffffff70;border-radius:999px;background:#063f50c9;color:var(--ink);font-size:14px;outline:none;backdrop-filter:blur(10px);box-shadow:0 6px 20px #002e3b33}.search::placeholder{color:#f0ddd4}.search:focus{border-color:#ffd4a4;background:#063f50e8}.hero{min-height:310px;display:flex;align-items:center;justify-content:center;text-align:center;position:relative}
 h1{font-family:Pacifico,cursive;font-size:clamp(54px,9vw,94px);line-height:1.12;font-weight:400;margin:0;color:#fff9ed;text-shadow:0 4px 0 #b85f68,0 8px 28px #713d5977}
 .games{padding:20px 0 85px}
-.section-head{display:flex;align-items:center;justify-content:flex-start;gap:18px;margin-bottom:20px}.section-head h2{font-size:20px;margin:0;color:#fff8ed}
+.section-head{display:flex;align-items:center;justify-content:flex-start;gap:18px;margin-bottom:20px}.section-head h2{font-size:20px;margin:0;color:#fff8ed}.random-game{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid #ffffff55;border-radius:999px;background:#073f50e6;color:#fff8ed;font:600 12px "DM Sans",system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}.random-game span{font-size:16px;line-height:1}.random-game:hover{background:#0b6172;border-color:#ffd3a4;transform:translateY(-1px)}
 .game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 .game-card{content-visibility:auto;contain-intrinsic-size:auto 60px;display:block;padding:21px;border:1px solid #ffffff45;border-radius:15px;background:#073f50e6;color:var(--ink);text-decoration:none;transition:transform .2s,border-color .2s}
 .game-card:hover{transform:translateY(-3px);border-color:#ffd3a4;background:#073f50}
@@ -73,7 +73,7 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
 <main>
 <section class="hero"><h1>Grapefruit Games</h1></section>
 <section class="games" id="games">
-  <div class="section-head"><h2>Games</h2></div>
+  <div class="section-head"><h2>Games</h2><button class="random-game" id="randomGame" type="button"><span aria-hidden="true">⚄</span> Random Game</button></div>
   <div class="game-grid" id="gameGrid">
 <a class="game-card" target="_blank" rel="noopener noreferrer" href="remapping.html" data-name="#remapping"><h3>#remapping</h3><button class="download-game" type="button" aria-label="Download game" title="Download HTML"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16" /></svg></button><button class="favorite-star" type="button" aria-label="Add to favorites" title="Add to favorites">☆</button></a>
 <a class="game-card" target="_blank" rel="noopener noreferrer" href="1.html" data-name="1 divide numbers puzzle"><h3>1</h3><button class="download-game" type="button" aria-label="Download game" title="Download HTML"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 19h16" /></svg></button><button class="favorite-star" type="button" aria-label="Add to favorites" title="Add to favorites">☆</button></a>
@@ -2262,6 +2262,12 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
   document.getElementById('year').textContent = new Date().getFullYear();
 
   const cards = [...document.querySelectorAll('.game-card')];
+  const randomGame = document.getElementById('randomGame');
+  randomGame.addEventListener('click', () => {
+    if (!cards.length) return;
+    const chosen = cards[Math.floor(Math.random() * cards.length)];
+    window.open(chosen.getAttribute('href'), '_blank', 'noopener');
+  });
   const search = document.getElementById('search');
   const gamesTab = document.getElementById('gamesTab');
   const favoritesTab = document.getElementById('favoritesTab');
