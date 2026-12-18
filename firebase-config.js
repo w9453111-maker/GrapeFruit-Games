@@ -3,9 +3,9 @@
 // Project settings -> General -> Your apps -> Web app -> SDK setup and configuration.
 window.GRAPEFRUIT_FIREBASE_CONFIG = {
   apiKey: "PASTE_API_KEY_HERE",
-  authDomain: "PASTE_PROJECT_ID_HERE.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID_HERE",
-  storageBucket: "PASTE_PROJECT_ID_HERE.appspot.com",
+  authDomain: "my-games-site-3db7b.firebaseapp.com",
+  projectId: "my-games-site-3db7b",
+  storageBucket: "PASTE_STORAGE_BUCKET_FROM_FIREBASE_CONSOLE",
   messagingSenderId: "PASTE_MESSAGING_SENDER_ID_HERE",
   appId: "PASTE_APP_ID_HERE"
 };
