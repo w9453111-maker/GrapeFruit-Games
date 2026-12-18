@@ -53,6 +53,20 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
 #launch-splash img{display:block;width:100%;height:100%;object-fit:cover}
 #launch-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#launch-splash{transition:none}}
+
+.account-button{border:1px solid #ffffff55;border-radius:999px;background:#073f50e6;color:#fff8ed;padding:8px 13px;font:700 12px "DM Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.account-button:hover{border-color:#ffd3a4;background:#0b6172}
+.account-modal{position:fixed;inset:0;z-index:100000;background:#001d2dcc;display:none;place-items:center;padding:18px;backdrop-filter:blur(7px)}
+.account-modal.open{display:grid}
+.account-panel{width:min(420px,100%);padding:25px;border:1px solid #ffffff55;border-radius:18px;background:#073f50;color:#fff8ed;box-shadow:0 20px 70px #001b2b99;position:relative}
+.account-panel h2{margin:0 0 8px;font-size:22px}.account-panel p{font-size:13px;color:#e8d8cf;line-height:1.5}
+.account-panel input[type=email],.account-panel input[type=password]{width:100%;padding:12px 13px;margin:7px 0;border:1px solid #ffffff55;border-radius:9px;background:#062f40;color:#fff8ed;font:14px "DM Sans",sans-serif;outline:none}
+.account-actions{display:flex;gap:9px;margin-top:12px}.account-actions button,.account-secondary{border:1px solid #ffffff55;border-radius:9px;padding:10px 13px;background:#f3bd91;color:#26343a;font-weight:800;cursor:pointer}
+.account-actions button{flex:1}.account-secondary{background:transparent;color:#fff8ed}
+.account-close{position:absolute;right:14px;top:12px;border:0;background:transparent;color:#fff;font-size:24px;cursor:pointer}
+.account-status{min-height:20px;color:#ffd58e!important}.account-settings{margin-top:18px;padding-top:14px;border-top:1px solid #ffffff35;font-size:13px}.account-settings label{display:flex;align-items:center;gap:9px;margin:10px 0}
+@media(max-width:600px){.account-button{font-size:10px;padding:7px 9px}}
+
 </style>
 </head>
 <body>
@@ -70,8 +84,28 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
 <header>
   <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>GRAPEFRUIT GAMES</span></div>
   <div class="top-search"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"></div>
-  <nav aria-label="Main navigation"><a href="#games" id="gamesTab" class="active-tab">Games</a><a href="#favorites" id="favoritesTab">Favorites</a></nav>
+  <nav aria-label="Main navigation"><a href="#games" id="gamesTab" class="active-tab">Games</a><a href="#favorites" id="favoritesTab">Favorites</a><button class="account-button" id="accountButton" type="button">Log in</button></nav>
 </header>
+<div class="account-modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <section class="account-panel">
+    <button class="account-close" id="accountClose" type="button" aria-label="Close">×</button>
+    <h2 id="accountTitle">Your account</h2>
+    <p id="accountIntro">Log in to sync favorites and saved data across your devices.</p>
+    <form id="accountForm">
+      <input id="accountEmail" type="email" autocomplete="email" placeholder="Email address" required>
+      <input id="accountPassword" type="password" autocomplete="current-password" placeholder="Password (at least 6 characters)" minlength="6" required>
+      <div class="account-actions"><button id="accountSubmit" type="submit">Log in</button><button class="account-secondary" id="accountMode" type="button">Create account</button></div>
+    </form>
+    <p class="account-status" id="accountStatus" role="status"></p>
+    <div id="signedInArea" hidden>
+      <div class="account-settings">
+        <strong>Saved settings</strong>
+        <label><input type="checkbox" id="reduceMotionSetting"> Reduce website animations</label>
+      </div>
+      <div class="account-actions"><button class="account-secondary" id="accountLogout" type="button">Log out</button></div>
+    </div>
+  </section>
+</div>
 <main>
 <section class="hero"><h1>Grapefruit Games</h1></section>
 <section class="games" id="games">
@@ -2257,6 +2291,11 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
 </main>
 <footer>© <span id="year"></span> Grapefruit Games</footer>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cloud-save.js"></script>
 <script>
 (() => {
   const splash = document.getElementById('launch-splash');
@@ -2267,9 +2306,12 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
   const randomGame = document.getElementById('randomGame');
   randomGame.addEventListener('click', () => {
     if (!cards.length) return;
-    const chosen = cards[Math.floor(Math.random() * cards.length)];
+    const available = cards.filter(card => card.dataset.name);
+    const chosen = available[Math.floor(Math.random() * available.length)];
     window.open(chosen.getAttribute('href'), '_blank', 'noopener');
+    recordRecentlyPlayed(chosen);
   });
+
   const search = document.getElementById('search');
   const gamesTab = document.getElementById('gamesTab');
   const favoritesTab = document.getElementById('favoritesTab');
@@ -2278,9 +2320,60 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
   noFavorites.id = 'noFavorites';
   noFavorites.textContent = 'You have not added any favorites yet. Click a star on a game to save it here.';
   document.getElementById('gameGrid').after(noFavorites);
+
+  const accountModal = document.getElementById('accountModal');
+  const accountButton = document.getElementById('accountButton');
+  const accountClose = document.getElementById('accountClose');
+  const accountForm = document.getElementById('accountForm');
+  const accountMode = document.getElementById('accountMode');
+  const accountSubmit = document.getElementById('accountSubmit');
+  const accountStatus = document.getElementById('accountStatus');
+  const accountIntro = document.getElementById('accountIntro');
+  const signedInArea = document.getElementById('signedInArea');
+  const reduceMotionSetting = document.getElementById('reduceMotionSetting');
+  let creatingAccount = false;
+  let currentUser = null;
   let favorites = new Set();
+  let recentlyPlayed = [];
+  let settings = {};
+
   try { favorites = new Set(JSON.parse(localStorage.getItem('grapefruit-game-favorites') || '[]')); } catch {}
+  try { recentlyPlayed = JSON.parse(localStorage.getItem('grapefruit-recently-played') || '[]'); } catch {}
   let showingFavorites = false;
+
+  function openAccount() {
+    accountModal.classList.add('open');
+    accountStatus.textContent = window.grapefruitFirebaseConfigured ? '' : 'Firebase setup is not finished yet. Add your web app config to firebase-config.js.';
+  }
+  function closeAccount() { accountModal.classList.remove('open'); }
+  accountButton.addEventListener('click', openAccount);
+  accountClose.addEventListener('click', closeAccount);
+  accountModal.addEventListener('click', event => { if (event.target === accountModal) closeAccount(); });
+  accountMode.addEventListener('click', () => {
+    creatingAccount = !creatingAccount;
+    accountSubmit.textContent = creatingAccount ? 'Create account' : 'Log in';
+    accountMode.textContent = creatingAccount ? 'I already have an account' : 'Create account';
+    document.getElementById('accountPassword').autocomplete = creatingAccount ? 'new-password' : 'current-password';
+    accountStatus.textContent = '';
+  });
+
+  async function saveUserData(extra = {}) {
+    if (!currentUser || !window.grapefruitDb) return;
+    await window.grapefruitDb.collection('users').doc(currentUser.uid).set({
+      favorites: [...favorites],
+      recentlyPlayed: recentlyPlayed.slice(0, 30),
+      settings,
+      ...extra,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  }
+
+  async function recordRecentlyPlayed(card) {
+    const entry = { path: card.getAttribute('href'), name: card.querySelector('h3').textContent.trim(), playedAt: Date.now() };
+    recentlyPlayed = [entry, ...recentlyPlayed.filter(item => item.path !== entry.path)].slice(0, 30);
+    try { localStorage.setItem('grapefruit-recently-played', JSON.stringify(recentlyPlayed)); } catch {}
+    try { await saveUserData(); } catch (error) { console.error('Could not sync recently played:', error); }
+  }
 
   function render() {
     const q = search.value.trim().toLowerCase();
@@ -2304,6 +2397,7 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
   }
 
   cards.forEach(card => {
+    card.addEventListener('click', () => recordRecentlyPlayed(card));
     card.querySelector('.download-game').addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
@@ -2315,7 +2409,7 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
       link.click();
       link.remove();
     });
-    card.querySelector('.favorite-star').addEventListener('click', event => {
+    card.querySelector('.favorite-star').addEventListener('click', async event => {
       event.preventDefault();
       event.stopPropagation();
       const href = card.getAttribute('href');
@@ -2323,11 +2417,96 @@ footer{border-top:1px solid #ffffff40;padding:18px 0;color:#fff0e4;font-size:11p
       else favorites.add(href);
       try { localStorage.setItem('grapefruit-game-favorites', JSON.stringify([...favorites])); } catch {}
       render();
+      try { await saveUserData(); } catch (error) { console.error('Could not sync favorites:', error); }
     });
   });
+
   search.addEventListener('input', render);
   gamesTab.addEventListener('click', event => { event.preventDefault(); showingFavorites = false; search.value=''; render(); });
   favoritesTab.addEventListener('click', event => { event.preventDefault(); showingFavorites = true; search.value=''; render(); });
+
+  accountForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!window.grapefruitFirebaseConfigured || !window.grapefruitAuth) {
+      accountStatus.textContent = 'Firebase setup is not finished. Add your web app config first.';
+      return;
+    }
+    const email = document.getElementById('accountEmail').value.trim();
+    const password = document.getElementById('accountPassword').value;
+    accountSubmit.disabled = true;
+    accountStatus.textContent = creatingAccount ? 'Creating your account…' : 'Logging in…';
+    try {
+      if (creatingAccount) await window.grapefruitAuth.createUserWithEmailAndPassword(email, password);
+      else await window.grapefruitAuth.signInWithEmailAndPassword(email, password);
+      accountStatus.textContent = 'You are signed in. Your data is syncing.';
+    } catch (error) {
+      const messages = {
+        'auth/email-already-in-use':'That email already has an account. Try logging in.',
+        'auth/invalid-email':'Please enter a valid email address.',
+        'auth/weak-password':'Use a password with at least 6 characters.',
+        'auth/user-not-found':'No account was found for that email.',
+        'auth/wrong-password':'That password is incorrect.',
+        'auth/invalid-credential':'The email or password is incorrect.',
+        'auth/too-many-requests':'Too many attempts. Please wait and try again.'
+      };
+      accountStatus.textContent = messages[error.code] || error.message;
+    } finally { accountSubmit.disabled = false; }
+  });
+
+  document.getElementById('accountLogout').addEventListener('click', async () => {
+    try { await window.grapefruitAuth.signOut(); accountStatus.textContent = 'You are logged out.'; } catch (error) { accountStatus.textContent = error.message; }
+  });
+
+  reduceMotionSetting.addEventListener('change', async () => {
+    settings = { ...settings, reduceMotion: reduceMotionSetting.checked };
+    document.body.classList.toggle('reduced-motion', reduceMotionSetting.checked);
+    try { await saveUserData(); accountStatus.textContent = 'Settings saved.'; } catch (error) { accountStatus.textContent = error.message; }
+  });
+
+  function updateAccountUI(user) {
+    currentUser = user;
+    accountButton.textContent = user ? 'Account' : 'Log in';
+    accountForm.hidden = !!user;
+    accountMode.hidden = !!user;
+    accountIntro.textContent = user ? 'Signed in as ' + user.email : 'Log in to sync favorites and saved data across your devices.';
+    signedInArea.hidden = !user;
+    if (user) {
+      creatingAccount = false;
+      accountStatus.textContent = 'Your account is connected.';
+    }
+  }
+
+  if (window.grapefruitFirebaseConfigured && window.grapefruitAuth && window.grapefruitDb) {
+    window.grapefruitAuth.onAuthStateChanged(async user => {
+      updateAccountUI(user);
+      if (!user) return;
+      try {
+        const ref = window.grapefruitDb.collection('users').doc(user.uid);
+        const snap = await ref.get();
+        const data = snap.exists ? snap.data() : {};
+        const legacyFavorites = (() => { try { return JSON.parse(localStorage.getItem('grapefruit-game-favorites') || '[]'); } catch { return []; } })();
+        if (data.favoritesMigrated !== true) {
+          favorites = new Set([...(Array.isArray(data.favorites) ? data.favorites : []), ...legacyFavorites]);
+          await ref.set({ favorites: [...favorites], favoritesMigrated: true }, { merge: true });
+        } else {
+          favorites = new Set(Array.isArray(data.favorites) ? data.favorites : []);
+        }
+        recentlyPlayed = Array.isArray(data.recentlyPlayed) ? data.recentlyPlayed : recentlyPlayed;
+        settings = data.settings && typeof data.settings === 'object' ? data.settings : {};
+        reduceMotionSetting.checked = !!settings.reduceMotion;
+        document.body.classList.toggle('reduced-motion', !!settings.reduceMotion);
+        try { localStorage.setItem('grapefruit-game-favorites', JSON.stringify([...favorites])); } catch {}
+        try { localStorage.setItem('grapefruit-recently-played', JSON.stringify(recentlyPlayed)); } catch {}
+        render();
+      } catch (error) {
+        accountStatus.textContent = 'Could not load cloud data: ' + error.message;
+        console.error(error);
+      }
+    });
+  } else {
+    updateAccountUI(null);
+  }
+
   render();
 })();
 </script>
