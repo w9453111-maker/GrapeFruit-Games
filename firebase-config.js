@@ -1,13 +1,13 @@
 // Grapefruit Games Firebase configuration.
-// Replace the placeholder values with the config from Firebase Console:
-// Project settings -> General -> Your apps -> Web app -> SDK setup and configuration.
+// Values copied from Firebase Console -> Project settings -> Your apps -> Web app.
 window.GRAPEFRUIT_FIREBASE_CONFIG = {
-  apiKey: "PASTE_API_KEY_HERE",
+  apiKey: "AIzaSyAdvZh0dm4dz5FL01T5075GJc0DbW0lok8",
   authDomain: "my-games-site-3db7b.firebaseapp.com",
   projectId: "my-games-site-3db7b",
-  storageBucket: "PASTE_STORAGE_BUCKET_FROM_FIREBASE_CONSOLE",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID_HERE",
-  appId: "PASTE_APP_ID_HERE"
+  storageBucket: "my-games-site-3db7b.firebasestorage.app",
+  messagingSenderId: "664285800615",
+  appId: "1:664285800615:web:3b8077277123f400f0d382",
+  measurementId: "G-CS8J4CJ517"
 };
 
 window.grapefruitFirebaseConfigured = !Object.values(window.GRAPEFRUIT_FIREBASE_CONFIG)
